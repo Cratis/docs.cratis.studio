@@ -7289,6 +7289,8 @@ Studio compiles what you pick before it changes anything, and shows the result a
 
 An import brings the screens’ sketches, mockups, images and issue links along with the model.
 
+If the file declares `command reads protected`, the import enables protected command reads for the application. A file without the declaration leaves the application’s choice unchanged, even when you import another domain. Only an authorized API caller can explicitly choose unprotected reads. If the application makes that choice and the board still contains keyed command reads, Studio explains the conflict and refuses to export, share, play, preview, or build the model.
+
 ## Round-tripping
 
 [Section titled “Round-tripping”](#round-tripping)
