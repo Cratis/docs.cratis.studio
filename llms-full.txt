@@ -8177,6 +8177,8 @@ The Import submenu lists every format Studio can read.
 
 When it is done, the dialog says **Import complete**. Sketches, mockups, images and issue links that came with the model are kept too. If they could not be, the dialog says so. A folder with no `.play` files, a folder that cannot be read as one application and a ZIP over the size limit are each refused with a message.
 
+Studio keeps a board’s copy of each Screenplay record type declared in the import. Re-import the Screenplay source to update those declarations or to restore declarations on a board imported before Studio kept them. If two boards declare different versions of a type with the same name, make the declarations match and re-import before exporting the application.
+
 ## Import Event Modeling JSON
 
 [Section titled “Import Event Modeling JSON”](#import-event-modeling-json)
