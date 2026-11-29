@@ -7713,6 +7713,8 @@ The Concepts canvas of the Catalog domain. Each card is one value the business t
 4. Under **Description**, write a sentence about what it means.
 5. Set **Type** to what the value is underneath: **Text**, **Number**, **Whole number**, **Boolean**, **Date**, **Timestamp**, **Unique identifier** or **Enumeration**. An enumeration lets you list its members.
 
+Studio refuses to add or rename a concept if another concept in the same domain already has that name, even if the capitalization differs.
+
 The type says what the value *is*; the concept says what it *means*. A `Quantity` is a number: how many of a product a basket line holds. A `BasketId` is a unique identifier, and the concept is what keeps it from being mistaken for any other identifier in the system.
 
 The **Generated value** row says whether the code should create values of this concept itself, for example as a UUID. **Not generated** is where every concept starts. A concept that holds personal data cannot have generated values.
@@ -7950,6 +7952,8 @@ Three event sources: Basket, Customer and Location. Each has an identifier and a
 2. Select **Add Event Source**. A card named **New Event Source** appears with a first stream already on it.
 3. Double-click the name and type what the domain calls it, for example `Basket`.
 4. Under **Description**, write what it covers: *A shopper’s basket before checkout.*
+
+Studio refuses to add or rename an event source if another event source in the same domain already has that name, even if the capitalization differs.
 
 Fields on a card are saved when you leave them. There is no save button.
 
