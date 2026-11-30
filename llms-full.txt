@@ -7291,6 +7291,8 @@ Beside the `.play` documents, the folder carries everything the model names that
 
 The export reports what the board holds that the files could not carry. Read those diagnostics before you decide the files are a complete copy.
 
+If Studio refuses to export because a composite type has conflicting definitions, change the named type so the definitions match or re-import the Screenplay document with a matching definition.
+
 ## Import
 
 [Section titled “Import”](#import)
