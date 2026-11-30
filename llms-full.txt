@@ -6137,7 +6137,7 @@ The call is made for a slice the builder holds, under the same credential and wi
 | `messages[].toolCalls`  | no          | On an `assistant` message: the tool calls the model made, each with an `id`, a `name` and `arguments` as an object |
 | `messages[].toolCallId` | with `tool` | On a `tool` message: the `id` of the call the text answers                                                         |
 | `tools`                 | no          | The tools the model may call, at most 64: a `name`, a `description` and `parameters` as a JSON Schema object       |
-| `maxOutputTokens`       | no          | At most 32768. Defaults to 8192                                                                                    |
+| `maxOutputTokens`       | no          | At most 32768. Defaults to 8192. The remaining order allowance can lower either value                              |
 | `temperature`           | no          | Between 0 and 2                                                                                                    |
 
 `200 OK`:
@@ -6155,18 +6155,18 @@ The call is made for a slice the builder holds, under the same credential and wi
 }
 ```
 
-`finishReason` is `stop` when the model is done, `toolCalls` when it wants the builder to run the tools in `message.toolCalls` and ask again with their results, or `length` when the answer was cut at `maxOutputTokens`. `usage` is what the provider reported; a count the provider did not report is `null`. Studio does not stream: the answer comes whole.
+`finishReason` is `stop` when the model is done, `toolCalls` when it wants the builder to run the tools in `message.toolCalls` and ask again with their results, or `length` when the answer was cut at the output token limit Studio sent to the provider. `usage` is what the provider reported; a count the provider did not report is `null`. Studio does not stream: the answer comes whole.
 
 The builder runs the tool loop. Studio never runs a tool for it, and never sees the project.
 
-| Status       | Body                                   | When                                                                                                          |
-| ------------ | -------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `400`        | `{ "reason": "…", "problems": ["…"] }` | The request cannot be read. `problems` names each one                                                         |
-| `401`, `403` | `{ "reason": "…" }`                    | The credential is unknown, removed, declined or still awaiting approval, as everywhere in the protocol        |
-| `410`        | `{ "reason": "…" }`                    | The builder does not hold that slice, or its lease is lost. Stop building                                     |
-| `429`        | `{ "reason": "…" }`                    | The build has used its [allowance](#the-allowance). Stop it: asking again changes nothing for this order      |
-| `502`        | `{ "reason": "…" }`                    | The AI provider could not answer. Ask again in a moment                                                       |
-| `503`        | `{ "reason": "…" }`                    | The organization has no AI provider configured. Ask a maintainer to configure one under **Settings** > **AI** |
+| Status       | Body                                         | When                                                                                                                 |
+| ------------ | -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `400`        | `{ "reason": "…" }` with optional `problems` | The request is invalid, including when `orderId` is missing or empty                                                 |
+| `401`, `403` | `{ "reason": "…" }`                          | The credential is unknown, removed, declined or still awaiting approval, as everywhere in the protocol               |
+| `410`        | `{ "reason": "…" }`                          | The builder does not hold that order for the slice, or its lease or deadline has passed. Stop building               |
+| `429`        | `{ "reason": "…" }`                          | The build has used its [allowance](#the-allowance), or its remaining output tokens are reserved by calls in progress |
+| `502`        | `{ "reason": "…" }`                          | The AI provider could not answer. Ask again in a moment                                                              |
+| `503`        | `{ "reason": "…" }`                          | The organization has no AI provider configured. Ask a maintainer to configure one under **Settings** > **AI**        |
 
 ## The allowance
 
@@ -6174,7 +6174,9 @@ The builder runs the tool loop. Studio never runs a tool for it, and never sees 
 
 A build order may make a limited number of model calls and use a limited number of output tokens, all of its calls together. By default that is 1,000 calls and 4,000,000 output tokens, which is far more than a slice needs, and exists so that a builder that loops cannot spend an organization’s AI providers without end. A retry is a new order and starts with a fresh allowance. A Studio operator can change both limits in the `BuilderAI` configuration section (`MaximumCalls` and `MaximumOutputTokens`).
 
-A builder that receives `429` should stop building that slice and report the build as failed with the reason Studio gave. The count is kept in memory, so a restart of Studio gives running builds a fresh allowance.
+Send the order ID Studio returned when you claimed the slice. A missing or empty order ID is invalid. Studio gives each completion at most the output tokens still available for that order, even if you request more. While a call is in progress, those tokens are reserved. When it finishes, Studio charges the provider’s reported output tokens and releases the rest. If the provider does not report usage, Studio charges the full reservation.
+
+If `429` says that the remaining tokens are reserved, wait for calls in progress to finish before trying again. If the build has used its allowance, report it as failed with the reason Studio gave. Each Studio process keeps its own counts in memory. Replicas do not share counts, and a restart resets them.
 
 ## What Studio records
 
