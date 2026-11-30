@@ -12131,6 +12131,22 @@ In the navigator, the arrow keys move within a column, and left and right move b
 
 Browser zoom works in the new interface, and panels fold by themselves on a narrow window.
 
+### Cards on a canvas in the new interface
+
+[Section titled “Cards on a canvas in the new interface”](#cards-on-a-canvas-in-the-new-interface)
+
+The canvases of the Brainstorm, Model and Flow rooms can be used without a mouse. Press **Tab** to reach the canvas, then:
+
+| Action                                                 | Key                                           |
+| ------------------------------------------------------ | --------------------------------------------- |
+| Move to the nearest card in a direction                | Arrow keys                                    |
+| Open the selected card, or move to where it is changed | Enter                                         |
+| Edit the selected card                                 | F2                                            |
+| Remove the selected card, after Studio asks            | Delete or Backspace, then Enter on **Remove** |
+| Let go of the selection                                | Escape                                        |
+
+The card that has the focus is outlined. In the Flow room, a screen belongs to its slice, so Delete does nothing there: remove the slice on the Board.
+
 ## Event model board
 
 [Section titled “Event model board”](#event-model-board)
