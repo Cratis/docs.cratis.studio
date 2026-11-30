@@ -8450,7 +8450,6 @@ From that evidence, Prologue’s interpreter reconstructs a structured event mod
 
 * A system you can observe while people use it. The more activity, or the longer Prologue runs, the better the result.
 * A place to install and run the Studio Prologue tool as a continuous service.
-* For a database source, the database firewall must allow the address that Prologue connects from. The wizard shows the address.
 
 ## Start a Prologue
 
@@ -8462,7 +8461,7 @@ From that evidence, Prologue’s interpreter reconstructs a structured event mod
 
 3. Choose what to capture from. You can pick more than one source:
 
-   * **Database**: choose **SQL Server** or **PostgreSQL**, enter the connection string and select **Connect**, then choose the tables to include. If Prologue cannot connect, all tables are captured.
+   * **Database**: choose **SQL Server** or **PostgreSQL**, enter the **Connection string**, and check **Capture all tables**. Prologue captures metadata from all tables. You can’t select individual tables in the wizard right now.
    * **API**: give the **Base path** and optionally the **HTTP Methods** and the paths to exclude.
    * **OpenTelemetry**: point your OTLP exporter at the Prologue engine. You can limit it to some service names, leave the list empty to capture them all, and say which attribute keys to capture values for.
 
