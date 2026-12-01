@@ -14002,6 +14002,8 @@ An instruction typed into the chat bar, ready to send.
 
 You can also dictate a line: hold **Shift+Option**, or select the microphone, and say it. For a longer, hands-free talk, see [Conversation mode](/working-with-ai/conversation-mode/).
 
+Studio limits how many dictations and voice conversations can run at once, both for you and for your organization, and a dictation stops after a few minutes. When a new dictation is refused, selecting the microphone shows an error, and holding **Shift+Option** ends without a line. Finish a dictation or conversation you have open in another tab, or wait a moment, and try again.
+
 ## What Studio does with your line
 
 [Section titled “What Studio does with your line”](#what-studio-does-with-your-line)
