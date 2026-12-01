@@ -9667,6 +9667,8 @@ app.cratis.studio
 
 The View menu. Choose Overview to see the whole board at a glance, or Full to see every property.
 
+**The sequence under the stage.** In the new Stage, the step chip in the top bar (**Sequence**) opens a storyline under the screen. Press **Play** or use the arrows and the playhead walks the storyline one step at a time, and the screen above shows what it would hold at that step. Each storyline is played with the scenario linked to it; pick another from **Played with**. **Storyline** shows what people do, with a lane for each actor named by its persona. **System** shows what the system does because of it: automations, state machines and what the read models changed. Choose an event to open its slice, or **What if** to branch from the current step and keep the result as a scenario.
+
 When AI is set up for your organization, a chat bar along the bottom of the board lets you talk to your agents about the board. See [Work with AI](/working-with-ai/). Each part of the board is covered in [The event model board](/board/), starting with [Board basics](/board/board-basics/).
 
 ## See what Studio is working on
