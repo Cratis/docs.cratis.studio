@@ -10922,6 +10922,8 @@ If no seat is free, the dialog says so: *No seats are available in your organiza
 
 They follow the link in the email, sign in with any provider Studio offers, accept the terms and the privacy policy, and join your organization. The person can belong to several organizations and switches between them from the **Account** menu with **Switch organization**.
 
+If the organization is not available right after you join, wait a moment and reopen Studio to retry the sign-in.
+
 ## Follow up on invitations
 
 [Section titled “Follow up on invitations”](#follow-up-on-invitations)
@@ -10946,7 +10948,7 @@ Each row shows **Email**, **Role**, **Name** and **Status**. A person’s status
 * **Make maintainer** to give them the maintainer role.
 * **Assign seat** or **Unassign seat**. See [Seats](/organization/seats/).
 * **Project access** to see which projects they can reach and **Revoke access** to one of them. The person can no longer open that project until access is granted again.
-* **Remove** to take them out of the organization after you confirm.
+* **Remove** to take them out of the organization after you confirm. They cannot reopen the organization or make further changes.
 
 Note
 
