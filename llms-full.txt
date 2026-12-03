@@ -10948,7 +10948,7 @@ Each row shows **Email**, **Role**, **Name** and **Status**. A person’s status
 * **Make maintainer** to give them the maintainer role.
 * **Assign seat** or **Unassign seat**. See [Seats](/organization/seats/).
 * **Project access** to see which projects they can reach and **Revoke access** to one of them. The person can no longer open that project until access is granted again.
-* **Remove** to take them out of the organization after you confirm. They cannot reopen the organization or make further changes.
+* **Remove** to take them out of the organization after you confirm. They cannot reopen the organization or make further changes. Their open views stop receiving organization updates. Information already displayed may still be visible.
 
 Note
 
