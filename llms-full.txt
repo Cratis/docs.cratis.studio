@@ -2495,6 +2495,8 @@ Once an application is published, manage it under **Settings** > **Publication**
 * **Publish new version** to roll out the current model.
 * **Unpublish**. The application stops and can no longer be reached. Its data is not deleted, so publishing it again picks up where it was.
 
+These actions are for people who can change the project. People who can only read the project see them but cannot use them.
+
 The page also lists the versions that were rolled out and what the application used each day.
 
 app.cratis.studio
@@ -2507,7 +2509,7 @@ The Publication tab of Application Settings.
 
 [Section titled “Save a publication’s access list”](#save-a-publications-access-list)
 
-In **Settings** > **Publication**, an active publication has a **Who can use it** section. Editors can save its access mode and manage its allowed email domains and invited people.
+In **Settings** > **Publication**, an active publication has a **Who can use it** section. People who can change the project (organization maintainers and the project’s contributors) can save its access mode and manage its allowed email domains and invited people. People who can read the project can see the list but not change it: the section is read-only and says *You can read this project but not change it, so this access list is read-only. Ask a maintainer of your organization to change who can use it.* See [Roles and permissions](/organization/roles-and-permissions/) for who can change what.
 
 Saved settings only
 
@@ -8158,6 +8160,7 @@ What you'll learn
 
 * find the **Import** menu and what it offers
 * import a Screenplay file, folder or ZIP after previewing it
+* replace a board’s imported record types instead of adding to them
 * import an Event Modeling JSON document
 * import a Miro board, and read what was skipped
 
@@ -8198,11 +8201,21 @@ The Import submenu lists every format Studio can read.
 2. Pick the file, folder or ZIP on your computer. A folder is read as one Screenplay application.
 3. The **Preview import** dialog compiles the document and shows what would be added. If the compiler found problems, **What the compiler reported** lists them with their line and column.
 4. If **Some of the document will not be added** appears, read it. Those parts are left out.
-5. Select **Accept & Import**, or **Cancel** to change nothing.
+5. Select **Accept & Import**, or **Cancel** to change nothing. To also replace the board’s imported record types, read [Replace the imported record types](#replace-the-imported-record-types) first.
 
 When it is done, the dialog says **Import complete**. Sketches, mockups, images and issue links that came with the model are kept too. If they could not be, the dialog says so. A folder with no `.play` files, a folder that cannot be read as one application and a ZIP over the size limit are each refused with a message.
 
 Studio keeps a board’s copy of each Screenplay record type declared in the import. Re-import the Screenplay source to update those declarations or to restore declarations on a board imported before Studio kept them. If two boards declare different versions of a type with the same name, make the declarations match and re-import before exporting the application.
+
+### Replace the imported record types
+
+[Section titled “Replace the imported record types”](#replace-the-imported-record-types)
+
+An import only adds to the record types a board already holds, so a record type you removed from the Screenplay source stays on the board. To make the file the only source of the board’s imported record types, select **Replace this board’s imported record types** in the **Preview import** dialog. The option is off every time the dialog opens.
+
+When you select it, the dialog lists **Record types to be removed**: the imported record types on this board that the file does not declare. If the file declares none, it lists every imported record type on the board. **Accept & Import** waits until that list is shown, and removes exactly the record types you saw. If the board’s imported record types change before you accept, the import is refused and you preview it again.
+
+Replacing is one change. If the import fails part-way, Studio undoes it and the board gets back the record types it had before. It never touches cards, or the fields already embedded in them, and it only affects this board. Once the import has finished there is no separate undo for the replacement, and the board’s history does not bring the removed record types back. To get one back, import a file that declares it again.
 
 ## Import Event Modeling JSON
 
