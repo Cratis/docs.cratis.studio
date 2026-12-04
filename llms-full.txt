@@ -10094,6 +10094,14 @@ You need:
 
 If the sign-up page does not let you register, new organizations may not be accepted at the moment. Try again later, or ask someone who already uses Studio to invite you.
 
+### If Studio says *No organization* right after you registered
+
+[Section titled “If Studio says No organization right after you registered”](#if-studio-says-no-organization-right-after-you-registered)
+
+Your organization was created, but Studio signed you in with a different account than the one you registered with. This can happen when your browser is signed in to more than one account with the same provider, for example a personal and a work Google account: the provider hands Studio whichever account is currently its default, without asking.
+
+Select **Use another account** and choose the account you registered with. Your organization is there. You can also select **Sign out** and sign in again.
+
 ### Check that it worked
 
 [Section titled “Check that it worked”](#check-that-it-worked)
