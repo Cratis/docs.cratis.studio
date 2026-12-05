@@ -1601,7 +1601,7 @@ Play explores modeled behavior. It is not a deployment, and a good session is no
 [Section titled “Start, try and inspect”](#start-try-and-inspect)
 
 1. On the board, select the play icon **Run Solution** in the top bar.
-2. Wait while it reads **Starting stage…**. The application’s frontend then appears in place of the board.
+2. Wait while it reads **Starting Acme Commerce…** (with your application’s name). The application’s frontend then appears in place of the board.
 3. In the application, run the command you modeled, with its required values.
 4. Select **Read models** in the Play toolbar and open the read model that shows the event. Compare its current instances with the state you expected.
 5. Select **Chronicle Workbench** to see the events the session recorded.
@@ -1653,7 +1653,7 @@ If the frontend loaded, the session started. The read model shows what your comm
 [Section titled “If Play does not start”](#if-play-does-not-start)
 
 * **Studio refuses the model.** It returns you to the board with a reason, such as a duplicate slice name inside a feature or a missing key. Fix what it names and start again; starting with the same problem fails the same way.
-* **The stage did not start. Stop and try again.** Select **Stop Solution**, then **Run Solution** again, which creates a new session. Switching surface only changes the view of the session you have, so it does not help. If a new session also fails, ask your Studio operator to look into it.
+* **Acme Commerce did not start.** (It shows your application’s name.) Select **Try again**, which stops that session and creates a new one. You can also select **Stop Solution**, then **Run Solution** again. Switching surface only changes the view of the session you have, so it does not help. If a new session also fails, ask your Studio operator to look into it.
 
 Note
 
@@ -7314,6 +7314,10 @@ Studio compiles what you pick before it changes anything, and shows the result a
 
 An import brings the screens’ sketches, mockups, images and issue links along with the model.
 
+If a slice declares an event in several generations, Studio shows the latest generation on the board. It keeps the earlier generations for export in their original order, but you can’t view or edit them on the board. A declaration of an event that another slice owns is imported as a reference, so its earlier generations are not kept and Studio warns about them.
+
+If a specification has several `then query` expectations with literal arguments and result rows, Studio shows the first query on the board. It keeps the remaining expectations for export in their original order, but you can’t view, edit, or remove them on the board. While those expectations remain, you also can’t change which query the specification runs or make it expect a query rejection. To make either change, edit the specification in the Screenplay file before importing it.
+
 If the file declares `command reads protected`, the import enables protected command reads for the application. Studio retains the keyed reads on the additional commands in Screenplay’s v25 and v25-r2 examples when it exports or captures the model, even without the original slice text. This does not mean Studio can retain every read on the primary command shown on the board. Check **Some of the document will not be added** for reads the import cannot keep. Whether Stage can run the model is a separate check.
 
 A file without the declaration leaves the application’s choice unchanged, even when you import another domain. Only an authorized API caller can explicitly choose unprotected reads. If the application makes that choice and the board still contains keyed command reads, Studio explains the conflict and refuses to export, share, play, preview, or build the model.
@@ -7322,7 +7326,9 @@ A file without the declaration leaves the application’s choice unchanged, even
 
 [Section titled “Round-tripping”](#round-tripping)
 
-A model can go out and come back. These are the limits worth knowing:
+A model can go out and come back. When Studio captures an application from its boards, the workspace can carry authored shell layouts, their nested slots, and contributions such as navigation. If several boards carry the same layout, the workspace declares it once. A module or feature can refine an outlet only if a layout or template exposes it. If Studio cannot verify that exposure, it warns and leaves the refinement out of the generated files without removing it from the board.
+
+These are the other limits worth knowing:
 
 * Concepts that already exist on the board are left unchanged by an import, so their generation strategy and rules do not change. Studio warns when this happens.
 * Generation strategies that Screenplay cannot express (`pattern`, `random` and `rule`) are dropped with a warning on import.
@@ -8900,6 +8906,8 @@ Events follow three habits:
 * **They are in the past tense.** *Basket line added*, not *Add basket line*. The name says what was true, not what someone wanted.
 * **They are never changed or taken back.** If the shopper changes their mind, the model records a new fact, such as **BasketLineRemoved**, and leaves the old one where it is.
 * **They carry what is needed and nothing else.** Each event says one thing. When two different things can happen, they are two events.
+
+When you add an event that the slice produces or create a reference to an existing event, use a name that no other event or reference on that slice already uses. For example, **Order Placed** and **OrderPlaced** count as the same name. You can reuse the name on a different slice.
 
 Taken together, the events of a system are its memory. Everything the system knows is something that happened, in order. That is why you can ask later *how did we get here?* and get a real answer.
 
