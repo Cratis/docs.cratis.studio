@@ -694,9 +694,13 @@ A command you brought in from a Screenplay file keeps the **produces** text it w
 
 [Section titled “Repair a refused text”](#repair-a-refused-text)
 
-If the text cannot be saved, the editor tells you why and keeps your draft. Typical reasons are a clause that names a command or event that is not on the board, a property that does not exist, text that is not a `produces` clause, or a text that was changed by someone else since you opened it. Correct the text and select **Save** again. If someone else changed it, close and reopen the editor to see their version before you save yours.
+If the text cannot be saved, the editor tells you why and keeps your draft. Typical reasons are a clause that names a command or event that is not on the board, an inline event whose name matches more than one event on the slice, a property that does not exist, text that is not a `produces` clause, or a text that was changed by someone else since you opened it. Correct the text and select **Save** again. If someone else changed it, close and reopen the editor to see their version before you save yours.
 
-The board can also refuse to export a kept text that a later edit broke, for example after a property it uses was renamed. The message names the command, the clause and the reference that no longer exists. Open that command, fix the text and save it; the text is never rewritten for you. If you save the schema of an event declared inline in a command’s kept **Produces text**, even without changing anything, the next export asks you to replace that text with **Save** or remove it with **Clear**. The same happens when you remove that event from the board, or when the board has more than one event with that name and it cannot tell which one the text means.
+The board can also refuse to export a kept text that a later edit broke, for example after a property it uses was renamed. The message names the command, the clause and the reference that no longer exists. Open that command, fix the text and save it; the text is never rewritten for you.
+
+When you save or import **Produces text** that declares an event inline, Studio remembers which event card it belongs to. If you rename that card, the next export uses its new name without changing your saved text. If you save the card’s schema, even without changing anything, or remove the card, the next export asks you to update the text with **Save** or remove it with **Clear**.
+
+Export still requires distinct event names within a slice. Older text that has not been saved again can also be refused if Studio cannot tell which card it means.
 
 ## Check that it worked
 
