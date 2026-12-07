@@ -7316,8 +7316,6 @@ If Studio refuses to export because a composite type has conflicting definitions
 
 Studio compiles what you pick before it changes anything, and shows the result as **Preview import**. Compile errors are listed with their line and column. Anything the import cannot carry shows under **Some of the document will not be added**. Select **Accept & Import** to import, or **Cancel** to leave the board as it is.
 
-If a policy requirement uses `not`, the board cannot store it. The import names the policy and stops without applying any changes, even if the preview showed only a warning. Rewrite the requirement only if you can preserve who the policy allows, then try again.
-
 An import brings the screens’ sketches, mockups, images and issue links along with the model.
 
 If a slice declares an event in several generations, Studio shows the latest generation on the board. It keeps the earlier generations for export in their original order, but you can’t view or edit them on the board. A declaration of an event that another slice owns is imported as a reference, so its earlier generations are not kept and Studio warns about them.
@@ -11986,7 +11984,7 @@ Runs an event model as if it were the finished application, in a sandbox. See [S
 
 [Section titled “Policy”](#policy)
 
-A named rule that says who may do what. It admits some callers and turns the rest away. A policy’s conditions can say “not”, for a single condition or for a whole group of conditions. Policies belong to the whole application. See [Screens and personas](/event-modeling/screens-and-personas/).
+A named rule that says who may do what. It admits some callers and turns the rest away. Policies belong to the whole application. See [Screens and personas](/event-modeling/screens-and-personas/).
 
 ### Preview
 
