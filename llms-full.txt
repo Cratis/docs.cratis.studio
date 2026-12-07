@@ -7266,12 +7266,12 @@ Two ways to move a model: by hand, as an export and an import, or automatically,
 
 Open **Project options** > **Export** to download the open event model. You can choose:
 
-| Export                  | What you get                                                                                        |
-| ----------------------- | --------------------------------------------------------------------------------------------------- |
-| **Screenplay file**     | One `.play` file holding the whole event model                                                      |
-| **Screenplay folder**   | A ZIP of `.play` files, one per module, feature and slice, laid out as folders                      |
-| **Mermaid**             | A Mermaid `eventmodeling` diagram. There is also **Export feature to Mermaid** for a single feature |
-| **Event Modeling JSON** | A document in the official Event Modeling Specification format                                      |
+| Export                  | What you get                                                                                                                                 |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Screenplay file**     | One `.play` file holding the whole event model                                                                                               |
+| **Screenplay folder**   | A ZIP of `.play` files, one per module, feature and slice, along with the application’s imported `.strings` catalogs at their original paths |
+| **Mermaid**             | A Mermaid `eventmodeling` diagram. There is also **Export feature to Mermaid** for a single feature                                          |
+| **Event Modeling JSON** | A document in the official Event Modeling Specification format                                                                               |
 
 Use the Screenplay folder when you want the model in a repository, because small files give small diffs and sensible merges. Use the single file when you want to hand the model to a person or a tool in one piece.
 
@@ -7397,6 +7397,12 @@ The viewer at `https://view.cratis.studio/?url=<URL-encoded address>` fetches a 
 * [Connect an AI agent over MCP](/developers/mcp/) edits a model through Screenplay sessions.
 * [Event modeling](/event-modeling/) explains the model behind the files.
 * [The Screenplay language](https://www.cratis.io/screenplay/) at cratis.io.
+
+### Translation catalogs
+
+[Section titled “Translation catalogs”](#translation-catalogs)
+
+Studio exports imported `.strings` catalogs in the **Screenplay folder** ZIP at their original relative paths. Export keeps the key order and translation text, but writes the files in Screenplay’s standard formatting. It does not preserve `//` comments, blank lines, or custom spacing. Keep your original source files if you need translator comments.
 
 # Webhooks
 
@@ -8277,6 +8283,18 @@ Look at the board. Each imported slice is there with its commands, events and re
 Recap
 
 You imported a model from a file, from Event Modeling JSON or from Miro. Next, [open the board](/board/) and tidy it up, [check the model](/board/check-the-model/), or look at how to [keep a board in sync with Git](/deliver/git-sync/) if the source of truth is a repository. To go the other way, see [export](/share/export/).
+
+## Keep your Screenplay translations
+
+[Section titled “Keep your Screenplay translations”](#keep-your-screenplay-translations)
+
+Import a **Screenplay folder** or **Screenplay ZIP** to bring in `.strings` files such as `shop.en.strings`. Use the same base name (`shop`) for each locale. Studio lists missing translations and mismatched placeholders in the import preview. A catalog line that cannot be read stops the import so you can correct the source file.
+
+If the folder or ZIP contains every catalog you want to keep, select **Replace the application’s strings catalogs** in the import preview. Studio removes any previously imported catalog missing from that import. Leave the option off for partial folders or ZIPs. Importing a single `.play` file never removes catalogs. If Studio can’t verify the files from your folder or ZIP, select them again before retrying the replacement.
+
+Keep folder names spelled and capitalized the same across imports. Studio refuses imports that would leave conflicting paths among the application’s catalogs. A single catalog must fit within 1 MiB after Studio converts it to its stored format.
+
+Open **Application Settings** → **Strings** to read the translations and review their diagnostics. To change a translation, edit the source `.strings` file and import it again.
 
 # Personas
 
@@ -11298,6 +11316,7 @@ The tabs of Application Settings.
 | **Authentication**      | How people sign in to the published application. Claim the published name first, then under **Add a provider** choose **Microsoft Entra ID**, **Google**, **GitHub** or **Auth0, Okta, Keycloak or other OpenID Connect**. Publishing needs a provider whose sign-in test has passed. |
 | **Publication**         | The published name and run options for [publishing the application](/deliver/publish-and-feedback/).                                                                                                                                                                                  |
 | **Roles**               | The application’s own roles, such as *SalesManager*, with **Add Role**. Personas, policies and specifications use them. These are not Studio organization roles.                                                                                                                      |
+| **Strings**             | Read the application’s imported Screenplay translation catalogs and see translation diagnostics. To update them, edit the `.strings` source files and re-import.                                                                                                                      |
 | **Identity**            | What your application knows about a caller beyond the token: **Add detail**, each with a type and one source, a claim or a query.                                                                                                                                                     |
 | **Repository**          | The **Base path**: the folder of the application inside the project repository. The preview shows the resolved path.                                                                                                                                                                  |
 | **Implementation**      | The **Implementation mode**: **Screenplay only**, **Static code**, **Static code + AI** or **AI only**; **Reaction batches**; and **When a built slice changes**.                                                                                                                     |
