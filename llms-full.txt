@@ -8457,7 +8457,7 @@ The Policies canvas of Acme Sales. CanWorkOrders admits a SalesRep or a SalesMan
 
 Select **Add group** to combine conditions. Groups are joined by *and* or *or*. A group with more than one condition is shown in parentheses. For example, a policy can admit an accountant, *or* anyone whose `department` claim matches the department of the invoice.
 
-A condition, or a whole group, can be marked **not** (**not (whole group)** for a group), so the policy admits everyone the condition does not match. Saving a negated condition is not available yet: Studio says so when you select **Save requirement**.
+To admit everyone a condition does not match, select the **not** checkbox on that condition. To turn a whole group around, select **not (whole group)** on the group. Then select **Save requirement**. The card shows the requirement with `not`, and Screenplay writes it as `not`, for example `not role "Guest"`.
 
 ### Decide with custom logic
 
