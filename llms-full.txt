@@ -7321,6 +7321,8 @@ If a policy requirement uses `not`, the board cannot store it. The import names 
 
 An import brings the screens’ sketches, mockups, images and issue links along with the model.
 
+Studio keeps Screenplay `system` declarations and reactions that call their abilities for export. An import stops before adding anything to the board if it would change a system already imported there. When Studio combines boards for the application, identical system definitions count as one, but conflicting definitions stop composition. If Studio names a conflict, make the definitions match or give the systems different names and update their references. Preserving a system does not mean Stage can run it.
+
 If a slice declares an event in several generations, Studio shows the latest generation on the board. It keeps the earlier generations for export in their original order, but you can’t view or edit them on the board. A declaration of an event that another slice owns is imported as a reference, so its earlier generations are not kept and Studio warns about them.
 
 If a specification has several `then query` expectations with literal arguments and result rows, Studio shows the first query on the board. It keeps the remaining expectations for export in their original order, but you can’t view, edit, or remove them on the board. While those expectations remain, you also can’t change which query the specification runs or make it expect a query rejection. To make either change, edit the specification in the Screenplay file before importing it.
@@ -7346,6 +7348,8 @@ If an import is interrupted after Studio saves the shared record types, Studio r
 [Section titled “Round-tripping”](#round-tripping)
 
 A model can go out and come back. When Studio captures an application from its boards, the workspace can carry authored shell layouts, their nested slots, and contributions such as navigation. If several boards carry the same layout, the workspace declares it once. A module or feature can refine an outlet only if a layout or template exposes it. If Studio cannot verify that exposure, it warns and leaves the refinement out of the generated files without removing it from the board.
+
+Studio keeps imported `system` declarations as Screenplay text so an export includes the abilities your reactions invoke. You cannot edit a system on the canvas.
 
 These are the other limits worth knowing:
 
