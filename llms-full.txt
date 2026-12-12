@@ -8248,6 +8248,14 @@ If shared record types are enabled, use [**Application Settings** → **Record t
 
 Studio keeps a board’s copy of each Screenplay record type declared in the import. Re-import the Screenplay source to update those declarations or to restore declarations on a board imported before Studio kept them. If two boards declare different versions of a type with the same name, make the declarations match and re-import before exporting the application. If a shared definition already exists, you can instead select **Move to shared** next to the board under **Own copy on** in **Application Settings** → **Record types**.
 
+### Keep a Screenplay reducer
+
+[Section titled “Keep a Screenplay reducer”](#keep-a-screenplay-reducer)
+
+Studio keeps a reducer when it builds a read model declared in the same State View slice and at least one transition has inline code or a file reference. Studio keeps transition descriptions and file references, not the contents of referenced files. Reducers with a description or source filter on the reducer itself are not imported.
+
+Reducers aren’t drawn on the board. When you export to Screenplay, Studio writes the reducer back as the read model’s builder without adding a projection for the same read model.
+
 ### Replace the imported record types
 
 [Section titled “Replace the imported record types”](#replace-the-imported-record-types)
