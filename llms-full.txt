@@ -11725,7 +11725,7 @@ Select the Discord button in the top bar, whose tooltip reads *Join our Discord 
 [Section titled “What’s new and announcements”](#whats-new-and-announcements)
 
 * **What’s new** opens by itself the first time you sign in after a release, so you can read what changed. Use the arrows to page back through earlier releases, or choose **Show all releases**. See [Release notes](/reference/release-notes/).
-* **Announcements** are messages that the Cratis team publishes to organizations. They appear in Studio, and you dismiss each with **Got it** or move on with **Next**.
+* **Announcements** are messages that the Cratis team publishes to organizations. A banner stays at the top of Studio until the Cratis team withdraws it or its time is over. A message shown as a dialog closes with **Got it**, or with **Next** when more are waiting.
 
 ## About
 
