@@ -7219,7 +7219,7 @@ A concept names a domain value, such as an order identifier. Give a concept a ge
 
 A concept can keep one of these strategies: `uuid`, `uuidv7`, `ulid`, `typeid`, `nanoid` or `bytes`, together with its prefix, letter case, size, alphabet, byte count and encoding where they apply. Screenplay decides which options fit each strategy and primitive when you export.
 
-The concepts canvas has no generation controls yet, so use the command catalog:
+People set this in the **Generated value** row of a concept card on the concepts canvas (see [Concepts](/discover/concepts/#generate-values)). An agent uses the command catalog:
 
 * `DefineConceptGeneration` takes the concept’s identifier and a strategy, with settings that fit the strategy. `bytes` needs both a byte count and an encoding (`base64url`, `hex` or `base32`). A size must be from 1 to 256 and a byte count from 1 to 512. Other settings you leave out use the strategy’s defaults.
 * `RemoveConceptGeneration` clears the strategy without deleting the concept.
@@ -7755,6 +7755,7 @@ Naming and typing these values precisely is some of the most valuable modeling y
 What you'll learn
 
 * add a concept and choose the type it wraps
+* let the code generate a concept’s values, and read how unique they are
 * mark a concept as personal data or a secret
 * add rules that the value must satisfy everywhere it appears
 * use a concept as the type of a property on the board
@@ -7779,7 +7780,23 @@ Studio refuses to add or rename a concept if another concept in the same domain 
 
 The type says what the value *is*; the concept says what it *means*. A `Quantity` is a number: how many of a product a basket line holds. A `BasketId` is a unique identifier, and the concept is what keeps it from being mistaken for any other identifier in the system.
 
-The **Generated value** row says whether the code should create values of this concept itself, for example as a UUID. **Not generated** is where every concept starts. A concept that holds personal data cannot have generated values.
+## Generate values
+
+[Section titled “Generate values”](#generate-values)
+
+The **Generated value** row says whether the code should create values of this concept itself, for example as a UUID. **Not generated** is where every concept starts. Choose a strategy when the system mints the value, as with an order identifier or an invite code. Leave it at **Not generated** for values a person supplies, such as a name.
+
+1. Under **Generated value**, choose a strategy. Only strategies that can produce the concept’s type are offered, and a concept no strategy can produce, such as an enumeration, has no row at all.
+2. Fill in the settings the strategy uses: **Prefix**, **Case**, **Size**, **Alphabet**, **Bytes** or **Encoding**. A setting marked with an asterisk is required. A setting you leave empty uses the strategy’s default, which is shown in the field.
+3. Select **Apply**. The button stays disabled until every setting is valid, and a setting that is not shows why, for example *Must be a whole number*.
+
+To stop generating values, choose **Not generated** and select **Remove generation**.
+
+Once a strategy is applied, the row says how unique its values are: about how many bits of randomness each value has, and after about how many values two of them have a 1% chance of being equal. *Too little randomness for an identifier* warns that the values repeat too easily to identify things; choose a larger size or another strategy if the concept is an identifier.
+
+The concept’s rules are checked against the strategy. Each rule says whether it **holds for every generated value**, is **broken by** a value the strategy can make, or **cannot be proven**, with the reason. Change the rule or the strategy when a rule is broken.
+
+A concept that holds personal data cannot have generated values.
 
 ## Mark personal data
 
