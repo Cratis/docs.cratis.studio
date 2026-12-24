@@ -10439,7 +10439,7 @@ Keys are encrypted at rest and never shown again. When you **Reconfigure** a pro
 
 Select **Test provider** to check that Studio can reach it; the **Health** column shows the result. If the test fails, check the key and try again.
 
-Then select **Reconfigure** on the provider and set **Capability tiers**: choose a model for each of **Fast**, **Balanced**, **Powerful** and **Premier**, or type the model’s identifier if the list cannot be loaded. **Refresh available models** asks the provider again. An agent asks for a tier rather than a specific model, so you can change the model behind a tier without touching the agents.
+Then select **Reconfigure** on the provider and set **Capability tiers**: choose a model for each of **Fast**, **Balanced**, **Powerful** and **Premier**, or type the model’s identifier if the list cannot be loaded. A tier you leave unset shows the model it uses, such as **Automatic: haiku**. If it shows **No automatic model - choose one**, agents that ask for that tier cannot run until you choose a model. **Refresh available models** asks the provider again. Anthropic does not list models for a Claude subscription, so there unset tiers use Claude Code’s default models. An agent asks for a tier rather than a specific model, so you can change the model behind a tier without touching the agents.
 
 Anthropic and OpenAI providers can also keep a **Usage reporting key**: a separate admin-scoped key those vendors require for usage and cost reports. The key used for completions is refused there. It is optional.
 
