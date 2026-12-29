@@ -1423,9 +1423,19 @@ Read models that hold personal or secret data cannot be stored in a service, and
 
 The Screenplay preview and the exported Screenplay folder write each service as a `service` declaration, each distinct choice as a `sink ... for readmodels` declaration, and `sink` on the read model that uses it.
 
-Note
+## Import it from a Screenplay
 
-Importing a Screenplay document does not carry services or sinks. The import lists them as not carried; declare the service on the system in Studio and choose it for the read model again.
+[Section titled “Import it from a Screenplay”](#import-it-from-a-screenplay)
+
+Importing a Screenplay document brings in its `service` declarations and the `sink` each read model names, so the board ends up as if you had authored them here: the service is declared on the external system of the same name, and the read model is stored in it.
+
+* **Matching by name.** A `service` is matched to the application’s external system whose name is the same (written the way the Screenplay writes names). The import never creates a system. A service that names no system, or two systems that go by that name, is listed as not carried, and the read models that use it stay in Chronicle.
+* **Repeating the import.** A system that already is the same service gets no second declaration. A system that is already a *different* service is kept as it is and the import says so, because an import does not replace what you set up. A sink that names an operation the service does not have, or a sink that is not an external service, leaves the read model in Chronicle with a warning that names it.
+* **Undo.** If a later step of the import fails, the services the import declared and the read models it stored in them are taken back, and an import that is interrupted by a restart takes them back before it runs again. A service that was already there is left alone.
+
+Exporting a board and importing the document gives the same services and sinks back.
+
+When a read model that is stored in a service is removed, the choice of the service goes with it.
 
 ## Read the checks
 
