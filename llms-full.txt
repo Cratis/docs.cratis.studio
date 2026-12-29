@@ -441,7 +441,7 @@ Studio checks the model as you work and lists what it found.
 
 3. Each finding says where it is, **Why it matters** and a **Suggested fix**. Select it to go to the slice it is about.
 
-Examples of what is found: a read model with no identifier, a slice with no specifications, a field nothing fills, an event nothing reads, a view waiting for an event no slice produces, a command value no event records, a command that refers to something no earlier slice creates, a screen field missing from its read model, and a command that reads recorded state while nothing authorizes it. See [finding](/reference/glossary/#finding) in the glossary.
+Examples of what is found: a read model with no identifier, a slice with no specifications, a field nothing fills, an event nothing reads, a view waiting for an event no slice produces, a command value no event records, a command that refers to something no earlier slice creates, a screen field missing from its read model, a command that reads recorded state while nothing authorizes it, and a read model stored in a service that does not allow writes (see [Store a read model in a service](/board/store-in-a-service/)). See [finding](/reference/glossary/#finding) in the glossary.
 
 ## Walk through a storyline
 
@@ -1246,6 +1246,7 @@ The checks bar says *No problems found.*, the preview shows the shape you expect
 [Section titled “Related pages”](#related-pages)
 
 * [Commands and rules](/board/commands/): the state a command checks uses the same designer.
+* [Store a read model in a service](/board/store-in-a-service/): make an external system the storage instead of Chronicle.
 * [Slices](/board/slices/): the State View type.
 * [Screens on slices](/screens/screens-on-slices/): what people see of a read model.
 * [Events](/board/events/): the facts a read model is built from.
@@ -1371,6 +1372,82 @@ The new slice shows as a column in its feature, with its name, its status and it
 * [Notes, comments and topics](/board/notes-comments-and-topics/) to discuss a slice.
 * [Slices](/event-modeling/slices/) for the idea behind the four types.
 * [Track progress](/deliver/track-progress/) to see every slice by status across the project.
+
+# Store a read model in an external service
+
+> Declare an external system as a service, choose it as the storage of a read model or reducer, say whether it can be replayed and read what the checks tell you.
+
+Usually Chronicle keeps a [read model](/reference/glossary/#read-model). Sometimes the state belongs in a system you already have: a customer service, a ledger. You can make that system the **storage** of a read model or reducer. Nothing is kept in Chronicle for it, and the read model has the shape the service expects.
+
+The service is the storage, not a copy of it. Before Chronicle writes a state it reads what the service holds, compares the two, and writes only when they differ. A change that comes back to the application through a capture ends there.
+
+## Declare the service
+
+[Section titled “Declare the service”](#declare-the-service)
+
+1. Open a read model on a State View slice. Under **Services a read model can be stored in**, find the external system.
+
+2. Select **Declare as a service** and choose how it is reached, **HTTP** or **gRPC**.
+
+3. Leave **Allow writes to this service** on. A service that is not allowed writes can be read from but never stored in.
+
+4. Add the operations the service offers. Each has a name and a job:
+
+   * **Add upsert** writes an instance. **Add remove** removes one. **Add read** reads one back.
+   * For HTTP, choose the verb and write the route relative to the service. The route holds `{key}`, where the instance’s key goes, such as `/orders/{key}`. An upsert is PUT, POST or PATCH, a remove is DELETE or POST, and a read is GET.
+   * For gRPC, write the method as `package.Service/Method`, and name the request field that carries the key.
+
+5. Select **Keep the service**. Studio tells you what is wrong with an operation before it keeps it.
+
+## Choose the service as the storage
+
+[Section titled “Choose the service as the storage”](#choose-the-service-as-the-storage)
+
+1. In the same editor, under **Where it is stored**, select **Store it in a service**.
+
+2. Choose the service, then the operation that **writes** an instance and the one that **reads** it back. Choose a **remove** operation too if instances of the read model are removed. With **Never remove**, a read model that removes instances is refused.
+
+3. Say whether it **can be replayed**. Replaying sends the same writes again with the same idempotency keys, so a service that ignores a repeated key is safe to replay. A read model that **cannot be replayed** is not rebuilt from its events: changing it later means starting from what the service already holds.
+
+4. Select **Store it here**.
+
+To go back, select **Keep it in Chronicle**.
+
+Caution
+
+Read models that hold personal or secret data cannot be stored in a service, and neither can graphs. The checks refuse them.
+
+## See it in the Screenplay
+
+[Section titled “See it in the Screenplay”](#see-it-in-the-screenplay)
+
+The Screenplay preview and the exported Screenplay folder write each service as a `service` declaration, each distinct choice as a `sink ... for readmodels` declaration, and `sink` on the read model that uses it.
+
+Note
+
+Importing a Screenplay document does not carry services or sinks. The import lists them as not carried; declare the service on the system in Studio and choose it for the read model again.
+
+## Read the checks
+
+[Section titled “Read the checks”](#read-the-checks)
+
+The findings list the new checks with a reason and a fix, like any other finding. They say when:
+
+* an operation is written in a way the service cannot use, or two operations share a name;
+* the read model names a service or an operation that is not there, or uses one for the wrong job;
+* the service does not allow writes;
+* the read model holds personal or secret data, is a graph, or removes instances with no remove operation;
+* a service nothing is stored in is declared for no reason.
+
+One more is information only: a system that is both read by a capture and written to by a read model. It is fine, because of the comparison above, and the finding says so.
+
+## Related pages
+
+[Section titled “Related pages”](#related-pages)
+
+* [Shape a read model and its queries](/board/read-models/): what the read model holds.
+* [Check the model](/board/check-the-model/): where findings appear.
+* [Translations and public events](/board/translations/): reading a system outside the application.
 
 # Translate events between modules and applications
 
