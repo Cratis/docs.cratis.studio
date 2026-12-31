@@ -441,7 +441,7 @@ Studio checks the model as you work and lists what it found.
 
 3. Each finding says where it is, **Why it matters** and a **Suggested fix**. Select it to go to the slice it is about.
 
-Examples of what is found: a read model with no identifier, a slice with no specifications, a field nothing fills, an event nothing reads, a view waiting for an event no slice produces, a command value no event records, a command that refers to something no earlier slice creates, a screen field missing from its read model, a command that reads recorded state while nothing authorizes it, and a read model stored in a service that does not allow writes (see [Store a read model in a service](/board/store-in-a-service/)). See [finding](/reference/glossary/#finding) in the glossary.
+Examples of what is found: a read model with no identifier, a slice with no specifications, a field nothing fills, an event nothing reads, a view waiting for an event no slice produces, a command value no event records, a command that refers to something no earlier slice creates, a screen field missing from its read model, a command that reads recorded state while nothing authorizes it, a read model stored in a service that does not allow writes, a gRPC write that does not say whether it is idempotent, and a sink that allows replay over a write that is not idempotent (see [Store a read model in a service](/board/store-in-a-service/#idempotent-operations-the-idempotency-key-and-replay)). See [finding](/reference/glossary/#finding) in the glossary.
 
 ## Walk through a storyline
 
@@ -1375,7 +1375,7 @@ The new slice shows as a column in its feature, with its name, its status and it
 
 # Store a read model in an external service
 
-> Declare an external system as a service, choose it as the storage of a read model or reducer, say whether it can be replayed and read what the checks tell you.
+> Declare an external system as a service, say which of its write operations are idempotent, choose it as the storage of a read model or reducer, decide whether it can be replayed and read what the checks tell you.
 
 Usually Chronicle keeps a [read model](/reference/glossary/#read-model). Sometimes the state belongs in a system you already have: a customer service, a ledger. You can make that system the **storage** of a read model or reducer. Nothing is kept in Chronicle for it, and the read model has the shape the service expects.
 
@@ -1396,8 +1396,11 @@ The service is the storage, not a copy of it. Before Chronicle writes a state it
    * **Add upsert** writes an instance. **Add remove** removes one. **Add read** reads one back.
    * For HTTP, choose the verb and write the route relative to the service. The route holds `{key}`, where the instance’s key goes, such as `/orders/{key}`. An upsert is PUT, POST or PATCH, a remove is DELETE or POST, and a read is GET.
    * For gRPC, write the method as `package.Service/Method`, and name the request field that carries the key.
+   * For every upsert and remove, say whether the operation is **idempotent** (see [Idempotent operations, the idempotency key and replay](#idempotent-operations-the-idempotency-key-and-replay)). HTTP shows **By verb: idempotent** or **By verb: not idempotent** until you choose; gRPC has no verb, so you must choose.
 
-5. Select **Keep the service**. Studio tells you what is wrong with an operation before it keeps it.
+5. To authorize the calls with the identity of the platform Chronicle runs on, turn on **Authorize calls with a managed identity** and give the **scope** a token is requested for, such as `api://orders/.default`. Add the **client id** only for a user-assigned identity; leave it empty for the system-assigned one. See [Secrets and managed identity](#secrets-and-managed-identity).
+
+6. Select **Keep the service**. Studio tells you what is wrong with an operation before it keeps it.
 
 ## Choose the service as the storage
 
@@ -1407,7 +1410,7 @@ The service is the storage, not a copy of it. Before Chronicle writes a state it
 
 2. Choose the service, then the operation that **writes** an instance and the one that **reads** it back. Choose a **remove** operation too if instances of the read model are removed. With **Never remove**, a read model that removes instances is refused.
 
-3. Say whether it **can be replayed**. Replaying sends the same writes again with the same idempotency keys, so a service that ignores a repeated key is safe to replay. A read model that **cannot be replayed** is not rebuilt from its events: changing it later means starting from what the service already holds.
+3. Leave replay on **Derive from the operations**, or choose **Can be replayed** or **Cannot be replayed**. Studio tells you what the read model ends up doing. A read model that **cannot be replayed** is not rebuilt from its events: changing it later means starting from what the service already holds. **Can be replayed** is refused when a write operation the sink uses is not idempotent, and the message names the operation.
 
 4. Select **Store it here**.
 
@@ -1417,11 +1420,55 @@ Caution
 
 Read models that hold personal or secret data cannot be stored in a service, and neither can graphs. The checks refuse them.
 
+## Idempotent operations, the idempotency key and replay
+
+[Section titled “Idempotent operations, the idempotency key and replay”](#idempotent-operations-the-idempotency-key-and-replay)
+
+Replaying a read model into a service is only safe when repeating a write leaves the same result. Three terms describe that, and they are easy to confuse:
+
+| Term                     | What it is                                                                                                                                                                                                                                                          |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Idempotent operation** | A property of one write operation (an upsert or a remove): repeating it leaves the same result. It is your statement, **Idempotent** or **Not idempotent**. A read is inherently safe and says nothing.                                                             |
+| **Idempotency key**      | The mechanism. Every write carries a stable key, an `Idempotency-Key` header for HTTP and metadata for gRPC, that a service can use to ignore a repeat. Marking an operation idempotent says the service honors the key, or that the write is naturally repeatable. |
+| **Replay policy**        | The sink’s choice of whether replaying the read model is allowed. It can only **narrow** what the operations allow, never widen it.                                                                                                                                 |
+
+When an HTTP operation says nothing, its verb decides, as in RFC 9110: GET, PUT and DELETE are idempotent, POST and PATCH are not. A gRPC operation has no verb, so a gRPC upsert or remove **must** say; one that says nothing counts as not idempotent and Studio refuses to keep the service until you choose.
+
+Replay follows from both:
+
+| The sink says              | The write operations it uses | Result                                                                                                                             |
+| -------------------------- | ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Cannot be replayed         | any                          | Accepted; the read model is not replayable.                                                                                        |
+| Can be replayed            | all idempotent               | Accepted.                                                                                                                          |
+| Can be replayed            | one is not                   | Refused, naming the operation. Mark it idempotent if the service honors the key, or choose that the read model cannot be replayed. |
+| Derive from the operations | all idempotent               | Replayable.                                                                                                                        |
+| Derive from the operations | one is not                   | Not replayable.                                                                                                                    |
+
+Boards saved before this existed stay readable: their operations say nothing (so HTTP goes by verb) and their sinks keep the replay they stated.
+
+## Secrets and managed identity
+
+[Section titled “Secrets and managed identity”](#secrets-and-managed-identity)
+
+Two words matter here, and Studio keeps them apart:
+
+| Term                 | What it is                                                                                                                                                                                                                                          |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Stored secret**    | A value you register with Chronicle, such as an API key, under a **secret name**. Chronicle encrypts it and never returns it.                                                                                                                       |
+| **Secret name**      | What an operation says to use that value. It may hold `{key}` once, which stands for the key of the instance written, so one declaration names one secret per instance.                                                                             |
+| **Managed identity** | The identity of the platform Chronicle runs on, such as an Azure managed or workload identity. No secret is involved: the service names a **scope** and, optionally, a **client id**. The Chronicle operator approves scopes, identities and hosts. |
+
+**Studio never holds or shows a secret value.** An HTTP operation takes a header or a body property from a stored secret by name: under the operation, **Add header from a secret** (the header name and the secret name) or, on an upsert, **Add body value from a secret** (the property and the secret name). Register the value with Chronicle, not with Studio. A secret name holds letters, digits and `. _ - /`, and `{key}` at most once; a body value needs an operation that sends a body; a gRPC operation carries neither.
+
+Caution
+
+`{env:NAME}`, which read a value from the Chronicle server’s own environment, is retired. A board saved with one stays readable, but the service shows an error that names the operation, and it cannot be kept again until you take the header from a stored secret (for a credential) or write the fixed value (for a plain setting). An import refuses a service that still uses it and says so.
+
 ## See it in the Screenplay
 
 [Section titled “See it in the Screenplay”](#see-it-in-the-screenplay)
 
-The Screenplay preview and the exported Screenplay folder write each service as a `service` declaration, each distinct choice as a `sink ... for readmodels` declaration, and `sink` on the read model that uses it.
+The Screenplay preview and the exported Screenplay folder write each service as a `service` declaration, each distinct choice as a `sink ... for readmodels` declaration, and `sink` on the read model that uses it. An operation that states its idempotency gets an `idempotent` or `not idempotent` line under it, and a sink that derives its replay writes no `replay` line. A managed identity is written under the service, and a header or body value from a stored secret is written with the secret’s name, never a value. Screenplay checks the statements again: a gRPC write that does not say is an error (`PLAY1290`), a sink that allows replay over a write that is not idempotent is an error (`PLAY1291`), and a sink that derives replay none because of one is information (`PLAY1292`).
 
 ## Import it from a Screenplay
 
@@ -1430,6 +1477,8 @@ The Screenplay preview and the exported Screenplay folder write each service as 
 Importing a Screenplay document brings in its `service` declarations and the `sink` each read model names, so the board ends up as if you had authored them here: the service is declared on the external system of the same name, and the read model is stored in it.
 
 * **Matching by name.** A `service` is matched to the application’s external system whose name is the same (written the way the Screenplay writes names). The import never creates a system. A service that names no system, or two systems that go by that name, is listed as not carried, and the read models that use it stay in Chronicle.
+* **Idempotency.** The `idempotent` and `not idempotent` lines of each operation come with the service, and a `sink` with no `replay` line is stored with replay derived. A sink that says `replay allowed` over a write that is not idempotent is not stored in the service: the read model stays in Chronicle and the warning names the operation.
+* **Identity and secrets.** The managed identity of a service and the secret names of its operations come with it. A secret name that is malformed, or a header that still reads `{env:NAME}`, leaves the service not carried, with a warning that says why.
 * **Repeating the import.** A system that already is the same service gets no second declaration. A system that is already a *different* service is kept as it is and the import says so, because an import does not replace what you set up. A sink that names an operation the service does not have, or a sink that is not an external service, leaves the read model in Chronicle with a warning that names it.
 * **Undo.** If a later step of the import fails, the services the import declared and the read models it stored in them are taken back, and an import that is interrupted by a restart takes them back before it runs again. A service that was already there is left alone.
 
@@ -1446,6 +1495,7 @@ The findings list the new checks with a reason and a fix, like any other finding
 * an operation is written in a way the service cannot use, or two operations share a name;
 * the read model names a service or an operation that is not there, or uses one for the wrong job;
 * the service does not allow writes;
+* a gRPC write does not say whether it is idempotent, or a sink allows replay over a write that is not;
 * the read model holds personal or secret data, is a graph, or removes instances with no remove operation;
 * a service nothing is stored in is declared for no reason.
 
@@ -1534,6 +1584,8 @@ app.cratis.studio
 ![The UpdateAvailability slice on the Storefront board: the outside event StockLevelChangedAtStorefront on the left, the AvailabilityFeed card marked CDC with 1 event, and the AvailabilityChanged event it records below; the RetirementFeed capture is to the left of it](/_astro/capture-cdc-shop.7R7mmXbr_16OQ3n.webp)
 
 A capture appears as a card marked CDC with the number of events it captures. Here AvailabilityFeed takes the outside event StockLevelChangedAtStorefront and records AvailabilityChanged.
+
+An **API** capture can read a list that is wrapped in an object and follow its pages. In the capture’s Screenplay, `response data.items` names where the list is, `paging url links.next` follows a link the response holds, `paging token meta.cursor as cursor` sends a token from the response back as a query parameter, `paging link` follows the next-page link the API sends in its response headers, and `pages 5` stops after five pages. The editor refuses a mistake with the reason before saving: a path that is not dot-separated, a token with no parameter, a page count under one, a setting stated twice, or one of these on a source that is not an API. `pages` without `paging` only warns, because there is no next page to limit.
 
 Drag an outside field onto a field of the record, and a field of the record onto an event or onto its *when*. **Try it** runs the capture on the canvas with example input, and **Save as specification** keeps the run on the slice, to be run again whenever the design changes.
 
